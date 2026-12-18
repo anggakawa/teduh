@@ -29,8 +29,10 @@ Peta.config = {
   dataUrls: { places: 'data/places.json', hotlines: 'data/hotlines.json', fallbackScript: 'data/data.js' },
   markerUrl: 'assets/markers/{slug}--{state}.svg',     // state: terverifikasi | belum-dicek
   quickExitUrl: 'https://www.google.com/search?q=cuaca+banjarbaru',
-  // "Laporkan info salah": no report channel exists yet. Set a mailto:/form URL here to show the link.
-  reportUrl: null,
+  // "Laporkan info salah": the repo's correction issue form (field id "tempat" is in koreksi-tempat.yml).
+  // {ref} is filled in js/ui.js with "<name> #<id>" (URL-encoded); find_place() accepts that "#id" suffix.
+  // Set to null to hide the link again (e.g. if another channel replaces it).
+  reportUrl: 'https://github.com/anggakawa/teduh/issues/new?template=koreksi-tempat.yml&tempat={ref}',
 
   // Top-level category slugs (SCHEMA v2 `category` prefix) = `_d.group` = marker file prefix.
   groups: [

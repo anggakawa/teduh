@@ -523,6 +523,11 @@ ok(tc.st === `Terverifikasi · ${dicek(byId[TC]._d.checked)}` && !tc.notice, 'Tr
 ok(tc.acts.join('|') === 'Rute' && tc.pri === 1, `TraitCare actions ${tc.acts.join(' / ')} (no Telepon/WhatsApp: no owner-published number yet, consent policy)`);
 ok(/destination=-3\./.test(tc.rute), 'Rute uses real lat,lng');
 ok(/Jl\. Pandu, Banjarbaru/.test(tc.addr) && /Kelurahan berbeda antar sumber \(Guntung Manggis \/ Guntung Paikat\)/.test(tc.addr), 'TraitCare address: clean line + Indonesian conflict sub-line');
+const tr = await page.evaluate(() => { const a = document.querySelector('#detailBody .report'); return a && { t: a.textContent.trim(), href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel') || '' }; });
+ok(tr && tr.t === 'Laporkan info salah' && tr.target === '_blank' && /\bnoopener\b/.test(tr.rel) &&
+  tr.href.startsWith('https://github.com/anggakawa/teduh/issues/new?template=koreksi-tempat.yml&tempat=') &&
+  decodeURIComponent(tr.href.split('&tempat=')[1]) === `${byId[TC].name_display || byId[TC].name} #${TC}`,
+  `detail: "Laporkan info salah" opens the koreksi form prefilled with the place (${tr && tr.href})`);
 await page.click('#detailBack'); await wait(page);
 
 // detail: Sagraha (unchecked, 2 numbers)
