@@ -340,6 +340,9 @@
     var notice = p._d.needs_check ? '<div class="notice">' + icon('info') + '<div><b>' + esc(C.text.uncheckedTip) + '</b>' +
       (noticeReason(p) ? '<div class="s">' + esc(noticeReason(p)) + '</div>' : '') + '</div></div>' : '';
 
+    // "Laporkan info salah" → the repo's correction issue form, prefilled with this place (name + #id).
+    var reportHref = C.reportUrl ? C.reportUrl.replace('{ref}', encodeURIComponent((p.name_display || p.name) + ' #' + p.id)) : '';
+
     var html = '<div class="dhead"><h2 class="dname" id="dname" tabindex="-1">' + esc(p.name_display || p.name) + '</h2>' +
       '<div class="drow">' + catChip(p) + statusHtml(p, true) + tagsHtml(p, ctx) + '</div></div>' +
       notice + actions(p) + todayBox(p) +
@@ -355,7 +358,7 @@
       labelled('Tingkat keyakinan per data', p.field_confidence) + labelled('Catatan validasi', p.validation_note) +
       (sources ? '<div class="ilabel">Sumber</div><ul class="plain">' + sources + '</ul>' : '') +
       '<p class="mut">ID: ' + esc(p.id) + (p._d.checked ? ' · ' + esc(U.checkedLabel(p._d.checked)) : '') + '</p></div></details>' +
-      (C.reportUrl ? '<a class="report" href="' + esc(C.reportUrl) + '" target="_blank" rel="noopener">' + icon('flag') + '<span>Laporkan info salah</span></a>' : '');
+      (reportHref ? '<a class="report" href="' + esc(reportHref) + '" target="_blank" rel="noopener">' + icon('flag') + '<span>Laporkan info salah</span></a>' : '');
 
     var body = $('detailBody');
     body.innerHTML = html;

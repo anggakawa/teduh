@@ -102,6 +102,13 @@ The tag comes only from `biaya_gratis.status`. No free text (cost, notes, `bpjs_
    - **Cluster:** the share of the ring for unchecked places is drawn in grey, and a small hollow badge shows how many unchecked places the cluster holds.
    - **Legend:** both pin states for each category, plus the chip.
 
+## Laporkan info salah
+
+The detail ends with **Laporkan info salah** — a link to the repo's correction issue form
+(`.github/ISSUE_TEMPLATE/koreksi-tempat.yml`) with its `tempat` field prefilled as `<name> #<id>`
+(URL-encoded; `{ref}` in `config.reportUrl` is replaced in `js/ui.js`). `find_place()` in
+`scripts/issue_to_place.py` accepts that `#id` suffix. Set `reportUrl` to `null` to hide the link.
+
 ## Structure
 
 ```
