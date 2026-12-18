@@ -840,6 +840,26 @@ await M.ctx.close();
   await ctx.close();
 }
 
+// ================= deep link + malformed hash =================
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // a) a valid deep link still opens the place detail
+  await p.goto(base + 'index.html' + NOW + '#' + RSD);
+  await p.waitForSelector('body[data-ready="1"]');
+  await wait(p, 500);
+  const dl = await p.evaluate(() => ({ mode: document.body.dataset.mode, name: document.querySelector('.dname')?.textContent }));
+  ok(dl.mode === 'detail' && dl.name === (byId[RSD].name_display || byId[RSD].name), `deep link #${RSD} opens the detail (${dl.mode} / ${dl.name})`);
+  // b) a malformed %-escape in the hash must not turn the loaded page into the data-error state
+  await p.goto(base + 'index.html' + NOW + '#%E0%A4%A');
+  await p.waitForSelector('body[data-ready="1"]', { timeout: 15000 });
+  await wait(p, 300);
+  const mh = await p.evaluate(() => ({ ready: document.body.dataset.ready, err: !document.getElementById('dataError').hidden, cards: document.querySelectorAll('.card').length }));
+  ok(mh.ready === '1' && !mh.err && mh.cards === data.length && errs.length === 0, `malformed hash (#%E0%A4%A) still loads the list (${JSON.stringify(mh)})`);
+  await ctx.close();
+}
+
 // ================= file:// fallback =================
 const F = await open('file://' + path.join(root, 'index.html'), { width: 1280, height: 800 });
 const fv = await F.page.evaluate(() => ({ via: window.__PETA_STATE__.via, pins: Peta.map.pinnedCount(), font: document.fonts.check('600 17px "Plus Jakarta Sans"'), img: [...document.querySelectorAll('.teduh-pin')].every(i => i.naturalWidth > 0) }));

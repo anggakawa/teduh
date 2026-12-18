@@ -386,7 +386,11 @@
       if (!mobile()) P.map.fit(P.map.pinnedIds());      // desktop: all pins, padding 48
       document.body.dataset.ready = '1';
       window.__PETA_STATE__ = { total: d.places.length, pinned: P.map.pinnedCount(), via: d.via, get: function () { return state; } };
-      var hash = decodeURIComponent(location.hash.slice(1));
+      // A malformed %-escape in the fragment (e.g. a truncated shared link, #%E0%A4%A) makes
+      // decodeURIComponent throw; that used to bubble into the .catch() and replace the loaded page
+      // with the data-error state. Fall back to the raw hash (it simply matches no place id).
+      var rawHash = location.hash.slice(1), hash = rawHash;
+      try { hash = decodeURIComponent(rawHash); } catch (e) { /* keep rawHash */ }
       if (hash && state.byId[hash]) select(hash, 'hash');
     }).catch(function (err) {
       console.error(err);
